@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+    <!-- Chart 1: Sales Last 7 Days -->
+    <div class="bg-white p-6 rounded-lg shadow">
+        <h3 class="text-lg font-bold mb-4 text-gray-700">Sales (Last 7 Days)</h3>
+        <canvas id="salesChart"></canvas>
+    </div>
+
+    <!-- Chart 2: Top Products -->
+    <div class="bg-white p-6 rounded-lg shadow">
+        <h3 class="text-lg font-bold mb-4 text-gray-700">Top Selling Products</h3>
+        <canvas id="productsChart"></canvas>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <a href="{{ url_for('admin.products') }}" class="block p-6 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 transition">
+        <h3 class="text-xl font-bold">Manage Products</h3>
+        <p class="mt-2 text-blue-100">Add, edit, or update stock inventory.</p>
+    </a>
+    <a href="{{ url_for('admin.reports') }}" class="block p-6 bg-slate-700 text-white rounded-lg shadow hover:bg-slate-800 transition">
+        <h3 class="text-xl font-bold">View Reports</h3>
+        <p class="mt-2 text-gray-300">View transactions, export to Excel, or void orders.</p>
+    </a>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Data from Flask
+    const salesDates = {{ chart_dates | tojson }};
+    const salesData = {{ chart_sales | tojson }};
+    const productNames = {{ top_names | tojson }};
+    const productCounts = {{ top_counts | tojson }};
+
+    // Sales Chart
+    const ctxSales = document.getElementById('salesChart').getContext('2d');
+    new Chart(ctxSales, {
+        type: 'line',
+        data: {
+            labels: salesDates,
+            datasets: [{
+                label: 'Total Sales (Rp)',
+                data: salesData,
+                borderColor: 'rgb(37, 99, 235)',
+                backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                tension: 0.1,
+                fill: true
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    // Products Chart
+    const ctxProducts = document.getElementById('productsChart').getContext('2d');
+    new Chart(ctxProducts, {
+        type: 'bar',
+        data: {
+            labels: productNames,
+            datasets: [{
+                label: 'Items Sold',
+                data: productCounts,
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.7)',
+                    'rgba(54, 162, 235, 0.7)',
+                    'rgba(255, 206, 86, 0.7)',
+                    'rgba(75, 192, 192, 0.7)',
+                    'rgba(153, 102, 255, 0.7)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+</script>
+{% endblock %}

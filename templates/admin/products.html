@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Products{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-bold text-gray-800">Product Management</h2>
+    <button onclick="document.getElementById('addProductModal').classList.remove('hidden')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+        + Add Product
+    </button>
+</div>
+
+<!-- Product Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    {% for product in products %}
+    <div class="bg-white rounded-lg shadow overflow-hidden flex flex-col">
+        <img src="{{ product.image_url }}" alt="{{ product.name }}" class="w-full h-48 object-cover">
+        <div class="p-4 flex-grow">
+            <div class="flex justify-between items-start mb-2">
+                <h3 class="font-bold text-lg text-gray-800">{{ product.name }}</h3>
+                <span class="text-xs font-semibold inline-block py-1 px-2 uppercase rounded text-blue-600 bg-blue-200 last:mr-0 mr-1">
+                    {{ product.category }}
+                </span>
+            </div>
+            <p class="text-gray-600 font-bold mb-2">Rp {{ product.price }}</p>
+            {% if product.is_inventory_managed %}
+                <p class="text-sm {{ 'text-red-500 font-bold' if product.stock < 10 else 'text-green-600' }}">
+                    Stock: {{ product.stock }}
+                </p>
+            {% else %}
+                <p class="text-sm text-gray-400 italic">Unlimited Stock</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Add Product Modal -->
+<div id="addProductModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-20 mx-auto p-5 border w-full max-w-md shadow-lg rounded-md bg-white">
+        <div class="mt-3 text-center">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">Add New Product</h3>
+            <form method="POST" enctype="multipart/form-data" class="mt-4 text-left">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Product Name</label>
+                    <input type="text" name="name" required class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Price (Rp)</label>
+                    <input type="number" name="price" required class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Category</label>
+                    <select name="category" class="shadow border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                        <option value="Food">Food</option>
+                        <option value="Beverage">Beverage</option>
+                        <option value="Snack">Snack</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Image</label>
+                    <input type="file" name="image" accept="image/*" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                </div>
+                <div class="mb-4">
+                    <label class="flex items-center">
+                        <input type="checkbox" name="is_inventory_managed" class="form-checkbox h-5 w-5 text-blue-600" onchange="document.getElementById('stockInput').classList.toggle('hidden', !this.checked)">
+                        <span class="ml-2 text-gray-700">Manage Inventory?</span>
+                    </label>
+                </div>
+                <div id="stockInput" class="mb-4 hidden">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Initial Stock</label>
+                    <input type="number" name="stock" value="0" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                </div>
+
+                <div class="flex items-center justify-end mt-6">
+                    <button type="button" onclick="document.getElementById('addProductModal').classList.add('hidden')" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded mr-2">
+                        Cancel
+                    </button>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                        Save Product
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
